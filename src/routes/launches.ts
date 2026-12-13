@@ -13,9 +13,9 @@ router.get('/', launchController.getLaunches);
 router.get('/upcoming', launchController.getUpcomingLaunches);
 router.get('/favorites', launchController.getAllFavorites);
 router.get('/:id', launchController.getLaunchById);
-router.post('/', validate(createLaunchZSchema), launchController.createLaunch);
-router.put('/:id',  validate(updateLaunchZSchema), launchController.updateLaunch);
-router.delete('/:id', launchController.deleteLaunch);
-router.patch('/:id/favorite', validate(favoriteLaunchZSchema),launchController.setFavorite);
+router.post('/', authenticateJWT, validate(createLaunchZSchema), launchController.createLaunch);
+router.put('/:id',  authenticateJWT, validate(updateLaunchZSchema), launchController.updateLaunch);
+router.delete('/:id', authenticateJWT, launchController.deleteLaunch);
+router.patch('/:id/favorite', authenticateJWT, validate(favoriteLaunchZSchema),launchController.setFavorite);
 
 export default router;

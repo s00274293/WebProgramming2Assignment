@@ -145,6 +145,10 @@ export class LaunchController {
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ServerErrorResponse'
+ *       401:
+ *         description: Missing, invalid or expired access token
+ *     security:
+ *       - bearerAuth: []
  */
   createLaunch = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -201,6 +205,10 @@ export class LaunchController {
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ServerErrorResponse'
+ *       401:
+ *         description: Missing, invalid or expired access token
+ *     security:
+ *       - bearerAuth: []
  */
   updateLaunch = async (req: Request, res: Response): Promise<void> => {
     const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
@@ -243,6 +251,10 @@ export class LaunchController {
 *           application/json:
 *             schema:
 *               $ref: '#/components/schemas/ServerErrorResponse'
+*       401:
+*         description: Missing, invalid or expired access token
+*     security:
+*       - bearerAuth: []
 */
   deleteLaunch = async (_req: Request, res: Response): Promise<void> => {
     const id = Array.isArray(_req.params.id) ? _req.params.id[0] : _req.params.id;
@@ -255,6 +267,29 @@ export class LaunchController {
 
 };
 
+/**
+ * @openapi
+ * /launches/upcoming:
+ *   get:
+ *     summary: Retrieve upcoming rocket launches
+ *     tags:
+ *       - Launches
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved upcoming launches, ordered by date
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Launch'
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ServerErrorResponse'
+ */
 getUpcomingLaunches = async (_req: Request, res: Response): Promise<void> => {
   try {
     const launches = await launchService.getUpcomingLaunches();
@@ -264,6 +299,43 @@ getUpcomingLaunches = async (_req: Request, res: Response): Promise<void> => {
   }
 };
 
+/**
+ * @openapi
+ * /launches/{id}/favorite:
+ *   patch:
+ *     summary: Set a launch's favorite status
+ *     tags:
+ *       - Launches
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: MongoDB launch identifier.
+ *         schema:
+ *           type: string
+ *           example: "65a1b2c3d4e5f67890123456"
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - favorite
+ *             properties:
+ *               favorite:
+ *                 type: boolean
+ *                 example: true
+ *     responses:
+ *       200:
+ *         description: Favorite status updated
+ *       400:
+ *         description: Request body failed validation
+ *       401:
+ *         description: Missing, invalid or expired access token
+ */
 setFavorite = async (req: Request, res: Response): Promise<void> => {
     const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
     const updatedLaunch = await launchService.setFavorite( id, req.body.favorite );

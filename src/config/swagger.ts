@@ -13,6 +13,20 @@ const options: swaggerJSDoc.Options = {
                 url: "/api/v1",
             },
         ],
+        components: {
+            securitySchemes: {
+                bearerAuth: {
+                    type: 'http',
+                    scheme: 'bearer',
+                    bearerFormat: 'JWT',
+                },
+                refreshTokenCookie: {
+                    type: 'apiKey',
+                    in: 'cookie',
+                    name: 'refreshToken',
+                },
+            },
+        },
     },
         apis: ['./src/controllers/*.ts', './src/models/*.ts', './src/app.ts']
 };

@@ -1,9 +1,20 @@
-@endpoint = http://localhost:3000/api/v1/auth/register
-@endpoint2 = http://localhost:3000/api/v1/auth/login
+@authEndpoint = http://localhost:3000/api/v1/auth
+@registerEndpoint = {{authEndpoint}}/register
+@loginEndpoint = {{authEndpoint}}/login
+@meEndpoint = {{authEndpoint}}/me
 
 ### Register a valid user 
-### then Register same email again
-POST {{endpoint}} HTTP/1.1
+POST {{registerEndpoint}} HTTP/1.1
+Content-Type: application/json
+
+{
+  "name": "Kevin",
+  "email": "kevin@example.com",
+  "password": "Password123"
+}
+
+### Register the same email again (expect 409)
+POST {{registerEndpoint}} HTTP/1.1
 Content-Type: application/json
 
 {
@@ -13,7 +24,7 @@ Content-Type: application/json
 }
 
 ### Invalid email
-POST {{endpoint}} HTTP/1.1
+POST {{registerEndpoint}} HTTP/1.1
 Content-Type: application/json
 
 {
@@ -22,8 +33,11 @@ Content-Type: application/json
   "password": "Password123"
 }
 
+### Protected route without a token (expect 401)
+GET {{meEndpoint}} HTTP/1.1
+
 ### Missing password
-POST {{endpoint}} HTTP/1.1
+POST {{registerEndpoint}} HTTP/1.1
 Content-Type: application/json
 
 {
@@ -32,7 +46,7 @@ Content-Type: application/json
 }
 
 ### Password shorter than six characters
-POST {{endpoint}} HTTP/1.1
+POST {{registerEndpoint}} HTTP/1.1
 Content-Type: application/json
 
 {
@@ -42,7 +56,7 @@ Content-Type: application/json
 }
 
 ### Password longer than 64 characters
-POST {{endpoint}} HTTP/1.1
+POST {{registerEndpoint}} HTTP/1.1
 Content-Type: application/json
 
 {
@@ -52,11 +66,16 @@ Content-Type: application/json
 }
 
 
+### Refresh without a cookie (expect 401; clear the REST Client cookie jar first)
+POST {{authEndpoint}}/refresh HTTP/1.1
 
-
+### Refresh with an invalid cookie (expect 401)
+POST {{authEndpoint}}/refresh HTTP/1.1
+Cookie: refreshToken=not-a-valid-token
 
 ### Successful login
-POST {{endpoint2}} HTTP/1.1
+# @name login
+POST {{loginEndpoint}} HTTP/1.1
 Content-Type: application/json
 
 {
@@ -64,8 +83,12 @@ Content-Type: application/json
   "password": "Password123"
 }
 
+### Protected route with the access token from the successful login (expect 200)
+GET {{meEndpoint}} HTTP/1.1
+Authorization: Bearer {{login.response.body.token}}
+
 ### Unknown email
-POST {{endpoint2}} HTTP/1.1
+POST {{loginEndpoint}} HTTP/1.1
 Content-Type: application/json
 
 {
@@ -74,7 +97,7 @@ Content-Type: application/json
 }
 
 ### Incorrect Password
-POST {{endpoint2}} HTTP/1.1
+POST {{loginEndpoint}} HTTP/1.1
 Content-Type: application/json
 
 {
@@ -83,7 +106,7 @@ Content-Type: application/json
 }
 
 ### Missing Password
-POST {{endpoint2}} HTTP/1.1
+POST {{loginEndpoint}} HTTP/1.1
 Content-Type: application/json
 
 {
@@ -91,7 +114,7 @@ Content-Type: application/json
 }
 
 ### Empty password
-POST {{endpoint2}} HTTP/1.1
+POST {{loginEndpoint}} HTTP/1.1
 Content-Type: application/json
 
 {
@@ -100,10 +123,28 @@ Content-Type: application/json
 }
 
 ### Invalid email format
-POST {{endpoint2}} HTTP/1.1
+POST {{loginEndpoint}} HTTP/1.1
 Content-Type: application/json
 
 {
   "email": "not-an-email",
   "password": "Password123"
 }
+
+### These requests rely on REST Client's cookie jar saving and replaying Set-Cookie.
+### Refresh with the cookie set by the successful login above (expect 200 and a rotated Set-Cookie)
+POST {{authEndpoint}}/refresh HTTP/1.1
+
+### Replay the pre-refresh token (replace the value using the login response; expect 401)
+@oldRefreshToken = replace-with-refreshToken-value-from-login
+POST {{authEndpoint}}/refresh HTTP/1.1
+Cookie: refreshToken={{oldRefreshToken}}
+
+### Logout with the current refresh cookie (expect 204 and a cleared Set-Cookie)
+POST {{authEndpoint}}/logout HTTP/1.1
+
+### Refresh after logout (expect 401; logout should have cleared the cookie)
+POST {{authEndpoint}}/refresh HTTP/1.1
+
+### Logout without a cookie (expect 204)
+POST {{authEndpoint}}/logout HTTP/1.1
