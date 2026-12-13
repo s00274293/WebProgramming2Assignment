@@ -38,6 +38,38 @@ export class LaunchController {
   }
 };
 
+/**
+ * @openapi
+ * /launches/favorites:
+ *   get:
+ *     summary: Retrieve all favorite rocket launches
+ *     tags:
+ *       - Launches
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved favorite launches
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Launch'
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ServerErrorResponse'
+ */
+  getAllFavorites = async (_req: Request, res: Response): Promise<void> => {
+    try {
+      const favorites = await launchService.getAllFavorites();
+      res.status(200).json(favorites);
+    } catch (error) {
+      res.status(500).json({ message: 'Error fetching favorite launches', error });
+    }
+  };
+
 
 /**
  * @openapi

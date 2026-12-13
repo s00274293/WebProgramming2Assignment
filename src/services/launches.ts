@@ -8,6 +8,10 @@ export class LaunchService {
     return await LaunchModel.find().lean(); 
   }
 
+  async getAllFavorites(): Promise<ILaunch[]> {
+    return await LaunchModel.find({ favorite: true }).lean();
+  }
+
   async getLaunchById(id: string): Promise<ILaunch | null> {
     const launch = await LaunchModel.findById(id).lean();
     if(!launch){

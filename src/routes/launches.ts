@@ -11,6 +11,7 @@ router.get('/', launchController.getLaunches);
 
 //no way to login via application yet. Remove all use of authenticateJWT until then
 router.get('/upcoming', launchController.getUpcomingLaunches);
+router.get('/favorites', launchController.getAllFavorites);
 router.get('/:id', launchController.getLaunchById);
 router.post('/', validate(createLaunchZSchema), launchController.createLaunch);
 router.put('/:id',  validate(updateLaunchZSchema), launchController.updateLaunch);

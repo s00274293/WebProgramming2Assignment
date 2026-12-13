@@ -38,6 +38,38 @@ describe("GET /launches", () => {
     });
 });
 
+describe("GET /launches/favorites", () => {
+    it("returns only launches marked as favorites", async () => {
+        const prefix = `favorites-test-${Date.now()}`;
+        const [favorite, notFavorite] = await LaunchModel.create([
+            {
+                missionName: `${prefix}-favorite`,
+                rocketName: "Test Rocket",
+                favorite: true,
+            },
+            {
+                missionName: `${prefix}-not-favorite`,
+                rocketName: "Test Rocket",
+                favorite: false,
+            },
+        ]);
+
+        try {
+            const response = await request(app).get(`${launchesEndpoint}/favorites`);
+            expect(response.status).toBe(200);
+
+            const ids = response.body.map((launch: { _id: string }) => launch._id);
+            expect(ids).toContain(String(favorite._id));
+            expect(ids).not.toContain(String(notFavorite._id));
+            expect(response.body.every((launch: { favorite: boolean }) => launch.favorite)).toBe(true);
+        } finally {
+            await LaunchModel.deleteMany({
+                _id: { $in: [favorite._id, notFavorite._id] },
+            });
+        }
+    });
+});
+
 describe("launch validation", () => {
     it("rejects a launch with an empty mission name", async () => {
         const response = await request(app)
